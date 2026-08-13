@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, MapPin, Github, Linkedin, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Mail, Github, Linkedin, Phone, Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import Section from '@/components/Section';
 import { profile } from '@/lib/data';
 import { submitContactMessage } from '@/lib/supabase';
@@ -8,10 +8,36 @@ import { submitContactMessage } from '@/lib/supabase';
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
 const contactItems = [
-  { label: 'Email', value: profile.email, href: `mailto:${profile.email}`, icon: Mail },
-  { label: 'GitHub', value: profile.githubUser, href: profile.github, icon: Github },
-  { label: 'LinkedIn', value: 'in/aarthisivakumar', href: profile.linkedin, icon: Linkedin },
-  { label: 'Location', value: profile.location, href: undefined, icon: MapPin },
+  {
+    label: 'GitHub',
+    value: 'View Profile',
+    href: 'https://github.com/Aarthi2005-S',
+    icon: Github,
+    targetBlank: true,
+    aria: 'GitHub (opens in new tab)',
+  },
+  {
+    label: 'LinkedIn',
+    value: 'View Profile',
+    href: 'https://www.linkedin.com/in/aarthisivakumar',
+    icon: Linkedin,
+    targetBlank: true,
+    aria: 'LinkedIn (opens in new tab)',
+  },
+  {
+    label: 'Email',
+    value: 'Send an email',
+    href: 'mailto:ebima2112@gmail.com',
+    icon: Mail,
+    aria: 'Send email to ebima2112@gmail.com',
+  },
+  {
+    label: 'Call Me',
+    value: undefined,
+    href: 'tel:+917305248936',
+    icon: Phone,
+    aria: 'Call +91 7305248936',
+  },
 ];
 
 export default function Contact() {
@@ -67,19 +93,23 @@ export default function Contact() {
           className="space-y-3"
         >
           {contactItems.map((c) => {
-            const Wrapper = c.href ? 'a' : 'div';
+            const Wrapper: any = c.href ? 'a' : 'div';
+            const attrs: Record<string, any> = c.href ? { href: c.href } : {};
+            if (c.targetBlank) Object.assign(attrs, { target: '_blank', rel: 'noreferrer' });
+            attrs['aria-label'] = c.aria ?? c.label;
+
             return (
               <Wrapper
                 key={c.label}
-                {...(c.href ? { href: c.href, target: '_blank', rel: 'noreferrer' } : {})}
-                className="flex items-center gap-4 rounded-lg border border-ink-200 bg-ink-100 p-5 transition-colors hover:border-flame-200/50"
+                {...attrs}
+                className="flex items-center gap-4 rounded-lg border border-ink-200 bg-ink-100 p-5 transition transform hover:-translate-y-1 hover:shadow-sm hover:border-flame-200/50"
               >
                 <div className="grid h-11 w-11 place-items-center rounded-lg bg-flame-200/10 text-flame-200">
                   <c.icon className="h-5 w-5" />
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wider text-ink-400">{c.label}</p>
-                  <p className="font-medium text-ink-600">{c.value}</p>
+                  {c.value && <p className="font-medium text-ink-600">{c.value}</p>}
                 </div>
               </Wrapper>
             );
